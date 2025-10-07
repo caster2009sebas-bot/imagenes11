@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenidos a la Naturaleza</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Bienvenidos al Mundo de la Naturaleza</h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="flora.html">Flora</a></li>
+                <li><a href="fauna.html">Fauna</a></li>
+                <li><a href="paisajes.html">Paisajes</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="contenido">
+        <h2>La belleza de nuestro planeta</h2>
+        <p>Descubre la majestuosidad de la naturaleza en su forma más pura. Desde exuberantes bosques hasta vastos desiertos, cada rincón tiene su propio encanto.</p>
+        <img src="https://via.placeholder.com/800x400/00FF00/FFFFFF?text=Naturaleza" alt="Imagen de la naturaleza">
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Naturaleza Viva. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,986 @@
+-- =================================================================
+-- 1. CREACIÓN DE LA BASE DE DATOS
+-- =================================================================
+CREATE DATABASE IF NOT EXISTS juego_resiliencia_db;
+USE juego_resiliencia_db;
+
+-- =================================================================
+-- 2. ELIMINACIÓN DE TABLAS (Para asegurar una ejecución limpia)
+-- =================================================================
+DROP TABLE IF EXISTS partidas;
+DROP TABLE IF EXISTS respuestas;
+DROP TABLE IF EXISTS preguntas;
+DROP TABLE IF EXISTS usuarios;
+
+-- =================================================================
+-- 3. CREACIÓN DE TABLAS Y DEFINICIÓN DE LLAVES PRIMARIAS (PK)
+-- =================================================================
+
+-- Tabla para almacenar la información de los jugadores
+CREATE TABLE usuarios (
+    id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_completo VARCHAR(255) NOT NULL,
+    edad INT NOT NULL,
+    curso VARCHAR(50) NOT NULL
+) ENGINE=InnoDB;
+
+-- Tabla para almacenar el texto de las preguntas
+CREATE TABLE preguntas (
+    id_pregunta INT AUTO_INCREMENT PRIMARY KEY,
+    texto_pregunta TEXT NOT NULL
+) ENGINE=InnoDB;
+
+-- Tabla para almacenar las opciones de respuesta y la corrección
+CREATE TABLE respuestas (
+    id_respuesta INT AUTO_INCREMENT PRIMARY KEY,
+    id_pregunta INT NOT NULL,
+    texto_respuesta TEXT NOT NULL,
+    es_correcta TINYINT(1) NOT NULL COMMENT '1=Correcta, 0=Incorrecta',
+    
+    -- Definición de Llave Foránea: Unidireccional 1 a N
+    CONSTRAINT fk_respuesta_pregunta
+        FOREIGN KEY (id_pregunta) REFERENCES preguntas(id_pregunta)
+        ON DELETE CASCADE -- Si se elimina una pregunta, se eliminan sus respuestas
+) ENGINE=InnoDB;
+
+-- Tabla para registrar el historial de partidas jugadas
+CREATE TABLE partidas (
+    id_partida INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    puntaje INT NOT NULL,
+    tiempo_segundos INT NOT NULL,
+    fecha_partida DATETIME NOT NULL,
+    
+    -- Definición de Llave Foránea: Unidireccional 1 a N
+    CONSTRAINT fk_partida_usuario
+        FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+        ON DELETE CASCADE -- Si se elimina un usuario, se eliminan sus partidas
+) ENGINE=InnoDB;
+
+-- =================================================================
+-- 4. INSERCIÓN DE DATOS DE PRUEBA Y CONTENIDO (100 PREGUNTAS)
+-- =================================================================
+
+-- 4.1 Insertar Usuarios de Prueba
+INSERT INTO usuarios (nombre_completo, edad, curso) VALUES
+('Ana Sofía Gómez', 9, '4to Básico'),
+('Carlos David Torres', 10, '5to Básico');
+
+-- 4.2 Insertar Preguntas y Respuestas (Preguntas 1 a 100)
+
+-- Pregunta 1: Sismo - Postura
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Durante un sismo, ¿cuál es la acción de seguridad correcta para realizar debajo de un escritorio?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Ponerse de pie y gritar ayuda.', 0),
+(@last_id, 'Agacharse, cubrirse la cabeza y agarrarse de la pata del mueble.', 1),
+(@last_id, 'Tomar fotografías con el celular.', 0),
+(@last_id, 'Intentar salir corriendo del aula inmediatamente.', 0);
+
+-- Pregunta 2: Incendio - Evacuación
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si ves humo y suena la alarma de incendio, ¿qué vía de evacuación NO debes usar nunca?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Las escaleras de emergencia.', 0),
+(@last_id, 'El ascensor.', 1),
+(@last_id, 'La salida principal.', 0);
+
+-- Pregunta 3: Resiliencia - Concepto
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué significa la palabra "resiliencia" en el contexto de una emergencia?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Evitar sentir miedo.', 0),
+(@last_id, 'Tener la capacidad de recuperarse y seguir adelante después de un problema.', 1),
+(@last_id, 'Culpar a otros por el desastre.', 0),
+(@last_id, 'Correr sin mirar atrás.', 0);
+
+-- Pregunta 4: Primeros Auxilios - Corte
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un compañero tiene un pequeño corte, ¿qué es lo primero que debes hacer?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Llamar a sus padres directamente.', 0),
+(@last_id, 'Lavar el corte con agua y jabón y avisar a un adulto.', 1),
+(@last_id, 'Ponerle una curita sin limpiar.', 0);
+
+-- Pregunta 5: Sismo - Punto de Reunión
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Al llegar al punto de reunión, ¿cuál es la regla más importante?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Quedarse en silencio y esperar las instrucciones del profesor.', 1),
+(@last_id, 'Ir a buscar a tus amigos de otros cursos.', 0),
+(@last_id, 'Ponerse a jugar en el centro del patio.', 0);
+
+-- Pregunta 6: Incendio - Humo
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si hay mucho humo en un pasillo durante una emergencia, ¿cómo debes moverte?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Caminando erguido.', 0),
+(@last_id, 'Gateando o arrastrándose cerca del suelo para respirar mejor.', 1),
+(@last_id, 'Cubriendo tu nariz con las manos.', 0);
+
+-- Pregunta 7: Resiliencia - Emociones
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué emoción es totalmente normal sentir después de una emergencia?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Felicidad extrema.', 0),
+(@last_id, 'Miedo o tristeza.', 1),
+(@last_id, 'Aburrimiento.', 0);
+
+-- Pregunta 8: Mochila de Emergencia
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Cuál de estos artículos es esencial en la mochila de emergencia?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Una botella de gaseosa.', 0),
+(@last_id, 'Agua embotellada y un silbato.', 1),
+(@last_id, 'Tu videojuego favorito.', 0);
+
+-- Pregunta 9: Brigadista Escolar
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Cuál es el rol principal de un brigadista escolar?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Dar clases de primeros auxilios.', 0),
+(@last_id, 'Ayudar al profesor a guiar al grupo durante la evacuación.', 1),
+(@last_id, 'Decidir si hay que salir o no.', 0);
+
+-- Pregunta 10: Sismo - Después
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Inmediatamente después de que un sismo fuerte se detiene, ¿qué debes esperar antes de moverte?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Una señal o indicación del profesor o adulto a cargo.', 1),
+(@last_id, 'Que suene la campana.', 0),
+(@last_id, '5 minutos de silencio.', 0);
+
+-- Pregunta 11: Primeros Auxilios - Quemadura
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Para una quemadura leve, ¿qué debes aplicar inmediatamente?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Mantequilla o aceite.', 0),
+(@last_id, 'Agua fría (no helada) por varios minutos.', 1),
+(@last_id, 'Un vendaje apretado.', 0);
+
+-- Pregunta 12: Resiliencia - Apoyo
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un amigo está asustado después de una emergencia, ¿cómo muestras resiliencia hacia él?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Diciéndole que no sea miedoso.', 0),
+(@last_id, 'Escuchándolo, validando su miedo y ofreciendo un abrazo o calma.', 1),
+(@last_id, 'Ignorándolo para que no contagie el miedo.', 0);
+
+-- Pregunta 13: Evacuación - Orden
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Durante la evacuación, ¿debes ir en fila o correr libremente?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Correr lo más rápido posible.', 0),
+(@last_id, 'Caminar rápido pero en orden y en fila india.', 1),
+(@last_id, 'Caminar y empujar a los compañeros.', 0);
+
+-- Pregunta 14: Incendio - Puerta caliente
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si tocas una puerta y está caliente en un escenario de incendio, ¿qué significa?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Que el fuego está cerca y no debes abrirla.', 1),
+(@last_id, 'Que la puerta está funcionando bien.', 0),
+(@last_id, 'Que alguien dejó la luz prendida.', 0);
+
+-- Pregunta 15: Teléfonos
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Cuándo es apropiado usar los teléfonos después de un desastre?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Para llamar a mis amigos y contarles lo que pasó.', 0),
+(@last_id, 'Solo para llamadas de emergencia o mensajes cortos a familiares.', 1),
+(@last_id, 'Para jugar en línea mientras esperamos.', 0);
+
+-- =================================================================
+-- BLOQUE DE PREGUNTAS FALTANTES (16 a 100)
+-- =================================================================
+
+-- Pregunta 16: Sismo - Fuera
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si te encuentras afuera durante un sismo, ¿dónde debes buscar refugio?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Debajo de un poste de luz.', 0),
+(@last_id, 'Junto a la pared de un edificio alto.', 0),
+(@last_id, 'En un área abierta, lejos de árboles, edificios y cables.', 1);
+
+-- Pregunta 17: Incendio - Ropa
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si tu ropa se prende fuego, ¿qué técnica de seguridad debes usar?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Correr a buscar agua.', 0),
+(@last_id, 'Detente, tírate al suelo y rueda.', 1),
+(@last_id, 'Agitar los brazos para apagarlo.', 0);
+
+-- Pregunta 18: Resiliencia - Dialogar
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Por qué es importante hablar con un adulto de confianza después de una emergencia?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Para que te compren un regalo.', 0),
+(@last_id, 'Para procesar tus sentimientos y entender lo que pasó.', 1),
+(@last_id, 'Para dar detalles sobre tus amigos.', 0);
+
+-- Pregunta 19: Evacuación - Mochila Ubicación
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Dónde debe estar siempre lista la mochila de emergencia en tu casa o colegio?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Escondida en el ático.', 0),
+(@last_id, 'En un lugar accesible, conocido por todos y cerca de la salida.', 1),
+(@last_id, 'En el fondo del armario.', 0);
+
+-- Pregunta 20: Primeros Auxilios - Botiquín
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Quién es la única persona que debe administrar medicamentos de un botiquín de primeros auxilios?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Cualquier niño mayor de 10 años.', 0),
+(@last_id, 'Un adulto o profesional de la salud.', 1),
+(@last_id, 'El dueño del botiquín.', 0);
+
+-- Pregunta 21: Sismo - Vidrios
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Durante un sismo, ¿qué tipo de objetos representan el mayor peligro de cortes?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Libros y cuadernos.', 0),
+(@last_id, 'Ventanas, espejos y lámparas colgantes.', 1),
+(@last_id, 'Sillas de plástico.', 0);
+
+-- Pregunta 22: Incendio - Extintor
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Como estudiante de 9 años, si ves un incendio, ¿debes intentar usar el extintor?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, si sabes cómo usarlo.', 0),
+(@last_id, 'No, tu rol es evacuar y avisar al adulto.', 1),
+(@last_id, 'Sí, es más rápido que evacuar.', 0);
+
+-- Pregunta 23: Resiliencia - Rutina
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Después de una emergencia, ¿por qué es importante volver a la rutina escolar o familiar lo antes posible?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Porque es aburrido quedarse en casa.', 0),
+(@last_id, 'Ayuda a sentir normalidad y seguridad.', 1),
+(@last_id, 'Para no perder clases.', 0);
+
+-- Pregunta 24: Evacuación - Objetos
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Durante una evacuación de emergencia, ¿debes detenerte a recoger objetos personales que se cayeron?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, si es algo valioso.', 0),
+(@last_id, 'No, la prioridad es tu seguridad y la de tu grupo.', 1),
+(@last_id, 'Solo si no hay nadie detrás de ti.', 0);
+
+-- Pregunta 25: Primeros Auxilios - Desmayo
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un compañero se desmaya, ¿qué debes hacer primero?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Darle algo de comer o beber.', 0),
+(@last_id, 'Avisar a un adulto inmediatamente y pedirle que se acerque.', 1),
+(@last_id, 'Echarle agua en la cara.', 0);
+
+-- Pregunta 26: Sismo - Edificios altos
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si vives en un edificio alto, ¿dónde se recomienda que te refugies durante un sismo?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Cerca de una ventana para ver lo que pasa.', 0),
+(@last_id, 'Junto a una pared interior o columna de soporte.', 1),
+(@last_id, 'Debajo de la cama.', 0);
+
+-- Pregunta 27: Incendio - Electricidad
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un fuego es causado por electricidad, ¿debes usar agua para apagarlo?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, el agua apaga todo.', 0),
+(@last_id, 'No, el agua conduce la electricidad y es muy peligroso.', 1),
+(@last_id, 'Solo un poquito de agua.', 0);
+
+-- Pregunta 28: Resiliencia - Solidaridad
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Cómo puedes demostrar solidaridad con tu comunidad después de un desastre?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Quedarte en casa para no estorbar.', 0),
+(@last_id, 'Ayudar en tareas sencillas si un adulto lo pide (como repartir agua).', 1),
+(@last_id, 'Jugar todo el día.', 0);
+
+-- Pregunta 29: Evacuación - Silencio
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Por qué es crucial mantener silencio o hablar bajo durante una evacuación?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Para no molestar a los vecinos.', 0),
+(@last_id, 'Para escuchar las instrucciones de los líderes de emergencia.', 1),
+(@last_id, 'Porque es una regla del colegio.', 0);
+
+-- Pregunta 30: Primeros Auxilios - Hemorragia
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un compañero tiene una herida que sangra mucho, ¿cuál es la acción más importante mientras esperas ayuda?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Aplicar hielo.', 0),
+(@last_id, 'Presionar la herida con un paño limpio o gasa.', 1),
+(@last_id, 'Correr a buscar una ambulancia tú solo.', 0);
+
+-- Pregunta 31: Sismo - Cables
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Después de un sismo, si ves cables de luz caídos, ¿qué debes hacer?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Tocarlos para ver si tienen energía.', 0),
+(@last_id, 'Alejarte inmediatamente y avisar a un adulto.', 1),
+(@last_id, 'Saltar sobre ellos.', 0);
+
+-- Pregunta 32: Incendio - Detección
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué dispositivo detecta el humo y emite una alarma sonora en caso de incendio?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Un termostato.', 0),
+(@last_id, 'Un detector de humo.', 1),
+(@last_id, 'Un reloj.', 0);
+
+-- Pregunta 33: Resiliencia - Control
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué parte de la respuesta a una emergencia está bajo tu control?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'La duración del desastre.', 0),
+(@last_id, 'Tu propia calma y seguir las reglas de seguridad.', 1),
+(@last_id, 'Lo que hacen los demás.', 0);
+
+-- Pregunta 34: Evacuación - Zapatos
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Durante una evacuación, si estás descalzo o solo con medias, ¿qué es lo más importante a considerar?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Que puedes resbalar.', 0),
+(@last_id, 'Que el suelo puede tener vidrios o escombros; camina con mucho cuidado o cúbrete los pies.', 1),
+(@last_id, 'Que te regañarán.', 0);
+
+-- Pregunta 35: Primeros Auxilios - Fuego en el cabello
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si ves que el cabello de alguien se prende fuego, ¿cuál es la acción de emergencia inmediata?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Soplarlo.', 0),
+(@last_id, 'Cubrir la cabeza con una manta o toalla gruesa para sofocar el fuego.', 1),
+(@last_id, 'Tirarle un balde de agua.', 0);
+
+-- Pregunta 36: Sismo - Simulacro
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Por qué es importante practicar simulacros de sismo regularmente?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Para perder tiempo de clases.', 0),
+(@last_id, 'Para saber qué hacer de forma automática y mantener la calma en un evento real.', 1),
+(@last_id, 'Para asustar a los niños nuevos.', 0);
+
+-- Pregunta 37: Incendio - Cerrar puertas
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Al evacuar un aula por incendio, ¿el último en salir debe dejar la puerta abierta o cerrada?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Abierta para que entre aire.', 0),
+(@last_id, 'Cerrada para contener el fuego y el humo.', 1),
+(@last_id, 'Depende de la hora.', 0);
+
+-- Pregunta 38: Resiliencia - Humor
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Puede el humor o reírse con amigos ser parte de la resiliencia después de una emergencia?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'No, después de un desastre todo debe ser serio.', 0),
+(@last_id, 'Sí, ayuda a aliviar el estrés y a conectar con otros.', 1),
+(@last_id, 'Solo si el profesor lo permite.', 0);
+
+-- Pregunta 39: General - Kit
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Además de agua y vendajes, ¿qué otro objeto pequeño pero ruidoso es útil en el kit de emergencia?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Un teléfono de juguete.', 0),
+(@last_id, 'Un silbato para pedir ayuda.', 1),
+(@last_id, 'Una pelota de tenis.', 0);
+
+-- Pregunta 40: Primeros Auxilios - Calmar
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un compañero está hiperventilando (respira muy rápido) por el susto, ¿qué debes hacer?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Gritarle que se calme.', 0),
+(@last_id, 'Ayudarlo a respirar lento y profundo, o buscar un adulto.', 1),
+(@last_id, 'Darle un vaso de gaseosa.', 0);
+
+-- Pregunta 41: Sismo - Estantes
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Por qué es peligroso estar cerca de estantes o libreros durante un sismo?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Porque te tapan la vista.', 0),
+(@last_id, 'Los objetos pueden caer y golpearte gravemente.', 1),
+(@last_id, 'Porque están muy sucios.', 0);
+
+-- Pregunta 42: Incendio - Gas
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si detectas un fuerte olor a gas en tu casa o colegio, ¿qué NO debes hacer?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Abrir ventanas.', 0),
+(@last_id, 'Encender luces, interruptores o electrodomésticos.', 1),
+(@last_id, 'Avisar a un adulto.', 0);
+
+-- Pregunta 43: Resiliencia - Amigos
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué hace que los niños sean más resilientes juntos que solos?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Se vuelven más rápidos corriendo.', 0),
+(@last_id, 'Se dan apoyo emocional y se cuidan mutuamente.', 1),
+(@last_id, 'Pueden esconderse mejor.', 0);
+
+-- Pregunta 44: Evacuación - Mapa
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Por qué es importante conocer las rutas de evacuación del colegio?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Para saber dónde están los baños.', 0),
+(@last_id, 'Para llegar al punto de reunión de forma rápida y segura sin dudar.', 1),
+(@last_id, 'Para memorizar el mapa.', 0);
+
+-- Pregunta 45: Primeros Auxilios - Torcedura
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un compañero se tuerce un tobillo jugando, ¿qué debes decirle que haga mientras buscas al adulto?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Que se levante y camine para ver si duele.', 0),
+(@last_id, 'Que se siente y mantenga el pie elevado e inmóvil.', 1),
+(@last_id, 'Que se ponga a jugar con el otro pie.', 0);
+
+-- Pregunta 46: Sismo - Cuidado de mascotas
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('En caso de emergencia, ¿debes priorizar salvar a tu mascota sobre tu propia seguridad y la evacuación?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, las mascotas son lo primero.', 0),
+(@last_id, 'No, la seguridad humana es la prioridad; hay que tener un plan para las mascotas después.', 1),
+(@last_id, 'Depende del tamaño de la mascota.', 0);
+
+-- Pregunta 47: Incendio - Apoyar la puerta
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si una puerta está cerrada con llave y hay humo detrás, ¿debes golpearla para que la abran?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, con mucha fuerza.', 0),
+(@last_id, 'No, busca una ruta alternativa o una ventana segura para escapar.', 1),
+(@last_id, 'Solo si escuchas voces.', 0);
+
+-- Pregunta 48: Resiliencia - Ayuda
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué significa buscar "ayuda profesional" después de una emergencia?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Pedirle a un amigo mayor que te ayude.', 0),
+(@last_id, 'Hablar con un psicólogo escolar o consejero si te sientes muy triste o nervioso.', 1),
+(@last_id, 'Ver una película en la televisión.', 0);
+
+-- Pregunta 49: Evacuación - Alarma
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Cuando la alarma suena en un simulacro, ¿cuántos segundos tienes para reaccionar?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Tienes tiempo de terminar lo que estás haciendo.', 0),
+(@last_id, 'La reacción debe ser inmediata y sin dudar.', 1),
+(@last_id, 'Solo 5 segundos.', 0);
+
+-- Pregunta 50: Primeros Auxilios - Vómito
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un compañero está vomitando, ¿debes darle agua para que se sienta mejor?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, mucha agua fría.', 0),
+(@last_id, 'No, debes avisar a un adulto y ayudarle a que su cabeza esté inclinada para que no se ahogue.', 1),
+(@last_id, 'Debes salir corriendo.', 0);
+
+-- Pregunta 51: Sismo - Objetos que caen
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué se recomienda asegurar a las paredes en tu casa para evitar daños durante un sismo?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Tu mochila y juguetes.', 0),
+(@last_id, 'Muebles altos, espejos y televisores.', 1),
+(@last_id, 'Las sillas del comedor.', 0);
+
+-- Pregunta 52: Incendio - Zona
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si estás en la cocina y ves un incendio en una sartén, ¿puedes intentar apagarlo tú?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, con un paño mojado.', 0),
+(@last_id, 'No, debes salir inmediatamente y pedir ayuda a un adulto.', 1),
+(@last_id, 'Echarle harina.', 0);
+
+-- Pregunta 53: Resiliencia - Pensamientos
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('La resiliencia también es la capacidad de cambiar tus pensamientos de... ');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Siempre estoy en peligro, a: "Estoy a salvo, puedo manejar esto".', 1),
+(@last_id, 'Tengo mucha tarea, a: "No tengo tarea".', 0),
+(@last_id, 'Soy el mejor, a: "Soy el peor".', 0);
+
+-- Pregunta 54: Evacuación - Recontar
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Cuál es el propósito de que los profesores cuenten a los estudiantes en el punto de reunión?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Para ver quién llegó primero.', 0),
+(@last_id, 'Para asegurarse de que todos están presentes y nadie se quedó atrás.', 1),
+(@last_id, 'Para ver quién falta al colegio.', 0);
+
+-- Pregunta 55: Primeros Auxilios - Nariz
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si a alguien le sangra la nariz, ¿debe inclinar la cabeza hacia adelante o hacia atrás?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Hacia atrás para detener el sangrado.', 0),
+(@last_id, 'Hacia adelante para que la sangre salga y no se trague.', 1),
+(@last_id, 'Hacia el lado.', 0);
+
+-- Pregunta 56: Sismo - Luz
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si se va la luz después de un sismo, ¿debes usar velas para iluminar?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, son bonitas.', 0),
+(@last_id, 'No, usa linternas y evita el riesgo de otro incendio.', 1),
+(@last_id, 'Sí, solo por un momento.', 0);
+
+-- Pregunta 57: Incendio - Ropa (prevención)
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Para evitar que la ropa se prenda fuego en la cocina, ¿qué debes evitar cerca de la estufa?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Usar ropa ajustada.', 0),
+(@last_id, 'Usar ropa holgada o mangas sueltas.', 1),
+(@last_id, 'Usar ropa de color oscuro.', 0);
+
+-- Pregunta 58: Resiliencia - Metas
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Cómo ayuda establecer pequeñas metas a la resiliencia?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Hace que el tiempo pase más rápido.', 0),
+(@last_id, 'Da un sentido de propósito y control, ayudando a superar la situación.', 1),
+(@last_id, 'Hace que te olvides del desastre.', 0);
+
+-- Pregunta 59: Evacuación - Ascensor
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si el ascensor está funcionando durante un desastre, ¿es seguro usarlo para evacuar?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, si hay mucha gente.', 0),
+(@last_id, 'No, puede detenerse o averiarse, usa siempre las escaleras.', 1),
+(@last_id, 'Solo si el edificio es pequeño.', 0);
+
+-- Pregunta 60: Primeros Auxilios - Golpes
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un compañero se da un golpe leve en la cabeza, ¿qué debes decirle que haga inmediatamente?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Que se acueste y duerma.', 0),
+(@last_id, 'Que avise a un adulto para que lo examine y aplique frío.', 1),
+(@last_id, 'Que salte para que se le pase.', 0);
+
+-- Pregunta 61: Sismo - Playa/Tsunami
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si sientes un sismo fuerte y estás cerca de la playa, ¿cuál es el riesgo adicional que existe?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Que la arena se caliente.', 0),
+(@last_id, 'La posibilidad de un tsunami; debes moverte a un lugar alto y lejano.', 1),
+(@last_id, 'Que se caigan las sombrillas.', 0);
+
+-- Pregunta 62: Incendio - Dónde esconderse
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('En caso de incendio, ¿es una buena idea esconderse debajo de la cama o en un armario?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, para evitar el humo.', 0),
+(@last_id, 'No, hace que sea más difícil para los bomberos encontrarte y rescatarte.', 1),
+(@last_id, 'Solo si tienes miedo.', 0);
+
+-- Pregunta 63: Resiliencia - Control emocional
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si te sientes muy molesto o frustrado por la emergencia, ¿qué técnica te ayuda a recuperar la calma?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Gritar muy fuerte.', 0),
+(@last_id, 'Respirar profundamente contando hasta diez.', 1),
+(@last_id, 'Pegarle a una almohada.', 0);
+
+-- Pregunta 64: Evacuación - Mascotas (Manejo)
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si tienes una mascota, ¿debe tener una correa o transportadora lista para una evacuación rápida?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'No, que corra sola.', 0),
+(@last_id, 'Sí, para mantenerla segura y controlada sin detener la evacuación.', 1),
+(@last_id, 'Solo si es grande.', 0);
+
+-- Pregunta 65: Primeros Auxilios - Picadura
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Para una picadura de insecto (no alérgico), ¿qué puedes aplicar?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Tierra caliente.', 0),
+(@last_id, 'Hielo envuelto en un paño o compresa fría para bajar la hinchazón.', 1),
+(@last_id, 'Alcohol directamente.', 0);
+
+-- Pregunta 66: Sismo - Simulacro (lugar)
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Durante un simulacro, si estás en el patio de recreo, ¿cuál es tu acción de seguridad inmediata?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Seguir jugando.', 0),
+(@last_id, 'Moverte a un lugar abierto, lejos de estructuras, y agacharte.', 1),
+(@last_id, 'Ir a la cafetería.', 0);
+
+-- Pregunta 67: Incendio - Puesta a tierra
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si ves que un aparato eléctrico está echando chispas, ¿qué debes hacer?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Intentar desconectarlo tú mismo.', 0),
+(@last_id, 'Avisar inmediatamente a un adulto y no tocar nada.', 1),
+(@last_id, 'Tirarle agua.', 0);
+
+-- Pregunta 68: Resiliencia - Esperanza
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué significa mantener la "esperanza" en un momento difícil?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Pensar que todo se va a arreglar solo.', 0),
+(@last_id, 'Creer firmemente que, con esfuerzo y ayuda, las cosas mejorarán.', 1),
+(@last_id, 'Dejar de trabajar.', 0);
+
+-- Pregunta 69: Evacuación - Responsabilidad
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Quién es responsable de que se cumplan las rutas de evacuación?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Solo el director del colegio.', 0),
+(@last_id, 'Todos: desde el director hasta el estudiante más pequeño.', 1),
+(@last_id, 'Solo los profesores.', 0);
+
+-- Pregunta 70: Primeros Auxilios - Asfixia
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un adulto te indica que un compañero se está atragantando (asfixiando), ¿cuál es tu rol?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Intentar sacarle el objeto con los dedos.', 0),
+(@last_id, 'Llamar a los servicios de emergencia (si un adulto te lo pide) y no interferir con la maniobra Heimlich.', 1),
+(@last_id, 'Hacer que beba agua.', 0);
+
+-- Pregunta 71: Sismo - Mochila de Emergencia (Uso)
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿En qué momento de la emergencia debes tomar la mochila de emergencia?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Después de que el sismo termina y al momento de evacuar, si está cerca.', 1),
+(@last_id, 'Mientras el sismo está ocurriendo.', 0),
+(@last_id, 'Cuando ya estás en casa.', 0);
+
+-- Pregunta 72: Incendio - Sofocar
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Sofocar un fuego pequeño significa:');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Tirarle agua.', 0),
+(@last_id, 'Quitarle el oxígeno cubriéndolo con una tapa, manta o extintor (si eres adulto).', 1),
+(@last_id, 'Soplarlo muy fuerte.', 0);
+
+-- Pregunta 73: Resiliencia - Conexión
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Mantener la conexión con tu familia y amigos después de un desastre ayuda a:');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Aumentar el estrés.', 0),
+(@last_id, 'Fortalecer la red de apoyo y sentirte menos solo.', 1),
+(@last_id, 'Olvidar el evento.', 0);
+
+-- Pregunta 74: Evacuación - Líderes
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué debes hacer si el profesor o líder de tu grupo se ausenta o se lastima durante la evacuación?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Correr a buscar a tus padres.', 0),
+(@last_id, 'Buscar inmediatamente al brigadista o adulto más cercano e informarle.', 1),
+(@last_id, 'Liderar la fila tú mismo.', 0);
+
+-- Pregunta 75: Primeros Auxilios - Insolación
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un niño sufre de insolación (mucho calor y mareo), ¿dónde deben llevarlo?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'A un lugar soleado.', 0),
+(@last_id, 'A la sombra o un lugar fresco y darle agua (si está consciente), avisando al adulto.', 1),
+(@last_id, 'A correr un poco.', 0);
+
+-- Pregunta 76: Sismo - Escombros
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si quedas atrapado bajo escombros, ¿qué debes hacer para que te encuentren?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Gritar hasta quedarte sin voz.', 0),
+(@last_id, 'Tocar, silbar o golpear rítmicamente un objeto para hacer ruido sin gastar mucha energía.', 1),
+(@last_id, 'Dormirte.', 0);
+
+-- Pregunta 77: Incendio - Objetos
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué tipo de objetos NO deben estar cerca de un calentador o estufa en casa?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Tazas de cerámica.', 0),
+(@last_id, 'Cortinas, papel, ropa o cualquier cosa inflamable.', 1),
+(@last_id, 'Metal.', 0);
+
+-- Pregunta 78: Resiliencia - Ayuda a otros
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Ayudar a otros después de un desastre te hace más resiliente porque:');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Te da más tiempo libre.', 0),
+(@last_id, 'Te da un sentido de propósito y te recuerda tus propias fortalezas.', 1),
+(@last_id, 'Te hace olvidar tus problemas.', 0);
+
+-- Pregunta 79: General - Kit (Documentos)
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué tipo de documentos (copias) deben ir en la mochila de emergencia?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Tarjetas de cumpleaños.', 0),
+(@last_id, 'Identificaciones, información médica y números de contacto importantes.', 1),
+(@last_id, 'Dibujos viejos.', 0);
+
+-- Pregunta 80: Primeros Auxilios - Pastillas
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si encuentras pastillas en el suelo, ¿debes tomarlas o probarlas?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, si parecen dulces.', 0),
+(@last_id, 'No, nunca tomes medicamentos sin que un adulto te los dé y te diga qué son.', 1),
+(@last_id, 'Sí, si te duele la cabeza.', 0);
+
+-- Pregunta 81: Sismo - Desalojo
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué debes hacer si el camino de evacuación está lleno de personas que no se mueven?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Empujar y gritar.', 0),
+(@last_id, 'Mantener la calma, esperar tu turno y seguir el flujo lentamente, sin correr.', 1),
+(@last_id, 'Volver al aula.', 0);
+
+-- Pregunta 82: Incendio - Chimenea
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si hay una chimenea encendida en tu casa, ¿debes acercar juguetes o ropa?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, para calentarlos.', 0),
+(@last_id, 'No, mantén una zona de seguridad alrededor para evitar que el calor prenda algo.', 1),
+(@last_id, 'Solo si los ves fríos.', 0);
+
+-- Pregunta 83: Resiliencia - Celebración
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Por qué es bueno celebrar pequeños logros después de un desastre (ej. la luz volvió)?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Para hacer una fiesta.', 0),
+(@last_id, 'Para recordar que el mundo no se ha acabado y que la recuperación es posible.', 1),
+(@last_id, 'Porque te da más dinero.', 0);
+
+-- Pregunta 84: General - Equipo
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué significa que tu familia tenga un "plan de comunicación" de emergencia?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Saber qué decir por teléfono.', 0),
+(@last_id, 'Tener un punto de encuentro y un contacto fuera de la ciudad si los teléfonos locales fallan.', 1),
+(@last_id, 'Tener un grupo de chat.', 0);
+
+-- Pregunta 85: Primeros Auxilios - Frio
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Por qué se aplica frío (hielo envuelto) en una contusión (golpe)?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Para que duela más.', 0),
+(@last_id, 'Para reducir la hinchazón y el dolor.', 1),
+(@last_id, 'Para dormir mejor.', 0);
+
+-- Pregunta 86: Sismo - Semáforos
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Después de un sismo, si los semáforos no funcionan, ¿cómo deben actuar los peatones y conductores?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Correr rápido.', 0),
+(@last_id, 'Deben tratarse como una señal de "Alto" y ceder el paso con mucha precaución.', 1),
+(@last_id, 'Ignorar las reglas de tránsito.', 0);
+
+-- Pregunta 87: Incendio - Detección (Olor)
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si percibes olor a plástico quemado o a cables calientes, ¿qué debes hacer?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Buscar el origen tú mismo.', 0),
+(@last_id, 'Avisar inmediatamente a un adulto, ya que puede ser el inicio de un incendio eléctrico.', 1),
+(@last_id, 'Abrir la ventana.', 0);
+
+-- Pregunta 88: Resiliencia - Pedir ayuda
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Pedir ayuda a tus padres o profesores cuando estás triste después de un desastre es un signo de:');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Debilidad.', 0),
+(@last_id, 'Fuerza y resiliencia, porque demuestras que sabes cuidar de ti mismo.', 1),
+(@last_id, 'Mala educación.', 0);
+
+-- Pregunta 89: Evacuación - Zonas
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Por qué la Zona Segura (Punto de Reunión) siempre está al aire libre y lejos de estructuras?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Porque es más divertido.', 0),
+(@last_id, 'Para evitar ser golpeado por escombros, vidrios o colapsos de edificios.', 1),
+(@last_id, 'Para que no haya sombra.', 0);
+
+-- Pregunta 90: Primeros Auxilios - Respiración
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un adulto te pide que verifiques si una persona respira, ¿qué debes observar?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Si está tosiendo.', 0),
+(@last_id, 'El movimiento de su pecho y abdomen, o escuchar el aire en su nariz/boca.', 1),
+(@last_id, 'Si tiene los ojos abiertos.', 0);
+
+-- Pregunta 91: Sismo - Muebles
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Cuál es el mejor lugar para "Agacharse, Cubrirse y Agarrarse" si no hay escritorios disponibles?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Al lado de la nevera.', 0),
+(@last_id, 'Junto a una pared interior, cubriendo tu cabeza con los brazos.', 1),
+(@last_id, 'En el centro del pasillo.', 0);
+
+-- Pregunta 92: Incendio - Humo (Visibilidad)
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si no puedes ver nada por el humo, ¿cómo debes guiarte para salir?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Siguiendo las voces de los demás.', 0),
+(@last_id, 'Gateando y siguiendo la pared con tu mano para encontrar la salida conocida.', 1),
+(@last_id, 'Usando una linterna.', 0);
+
+-- Pregunta 93: Resiliencia - Reconocimiento
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Reconocer tus logros, incluso los pequeños, después de un desastre, ayuda a construir:');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Orgullo excesivo.', 0),
+(@last_id, 'Autoestima y confianza en tu capacidad para enfrentar el futuro.', 1),
+(@last_id, 'Amigos falsos.', 0);
+
+-- Pregunta 94: Evacuación - Llama de Emergencia
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Cuál es el número de emergencia más común que debes aprender?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'El número de tu mejor amigo.', 0),
+(@last_id, '911 o el número de emergencia local de tu país.', 1),
+(@last_id, 'El número de teléfono de tu casa.', 0);
+
+-- Pregunta 95: Primeros Auxilios - Herida profunda
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si un compañero tiene una herida muy profunda, ¿debes intentar limpiarla y ponerle alcohol?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, el alcohol cura.', 0),
+(@last_id, 'No, solo se debe aplicar presión firme para detener la hemorragia y esperar a los paramédicos.', 1),
+(@last_id, 'Sí, con agua de la llave.', 0);
+
+-- Pregunta 96: Sismo - Ruido
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Si escuchas ruidos extraños (crujidos, vidrios) durante un sismo, ¿debes entrar en pánico?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Sí, el pánico te ayuda a correr más rápido.', 0),
+(@last_id, 'No, sigue con la posición de seguridad (cubrirse) y mantén la calma para no contagiar el miedo.', 1),
+(@last_id, 'Solo si el ruido es muy fuerte.', 0);
+
+-- Pregunta 97: Incendio - Apagones
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Qué debes hacer con los aparatos eléctricos pequeños cuando hay un apagón por tormenta?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Dejarlos prendidos para cuando vuelva la luz.', 0),
+(@last_id, 'Desconectarlos para protegerlos de subidas de tensión.', 1),
+(@last_id, 'Ponerles una extensión.', 0);
+
+-- Pregunta 98: Resiliencia - Escribir
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Llevar un diario o escribir sobre tus sentimientos después de una emergencia es una buena práctica para:');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Presumir lo que pasó.', 0),
+(@last_id, 'Gestionar las emociones y hacerlas menos abrumadoras (resiliencia).', 1),
+(@last_id, 'Crear un libro.', 0);
+
+-- Pregunta 99: Evacuación - Punto de Encuentro Familiar
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('Tu familia debe tener un "Punto de Encuentro Familiar" preacordado:');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Cerca de un centro comercial.', 0),
+(@last_id, 'Fuera de la casa, en un lugar seguro y fácil de recordar para todos.', 1),
+(@last_id, 'En tu habitación.', 0);
+
+-- Pregunta 100: Primeros Auxilios - Prevención
+INSERT INTO preguntas (texto_pregunta) VALUES 
+('¿Cuál es la mejor forma de evitar accidentes que requieran primeros auxilios?');
+SET @last_id = LAST_INSERT_ID();
+INSERT INTO respuestas (id_pregunta, texto_respuesta, es_correcta) VALUES
+(@last_id, 'Estar corriendo siempre.', 0),
+(@last_id, 'Ser consciente del entorno, seguir las reglas de seguridad y no tomar riesgos innecesarios.', 1),
+(@last_id, 'Jugar a ser doctor.', 0);
+
+
+-- 4.3 Insertar Partidas de Prueba (Para ver la funcionalidad de la FK)
+INSERT INTO partidas (id_usuario, puntaje, tiempo_segundos, fecha_partida) VALUES
+(1, 120, 350, NOW()), -- Partida jugada por Ana Sofía
+(2, 90, 410, NOW()),  -- Partida jugada por Carlos David
+(1, 150, 300, NOW()); -- Otra partida jugada por Ana Sofía
+
+-- =================================================================
+-- 5. FIN DEL SCRIPT
+-- =================================================================

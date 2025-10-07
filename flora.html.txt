@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flora</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Flora del Mundo</h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="flora.html">Flora</a></li>
+                <li><a href="fauna.html">Fauna</a></li>
+                <li><a href="paisajes.html">Paisajes</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="contenido">
+        <h2>La Diversidad Vegetal</h2>
+        <p>La flora de nuestro planeta es sorprendentemente diversa, con miles de especies que habitan todos los continentes.</p>
+        <img src="https://via.placeholder.com/800x400/32CD32/FFFFFF?text=Flora" alt="Flora">
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Naturaleza Viva. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>
